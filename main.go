@@ -1,26 +1,24 @@
+
 package main
 
 import (
-	"log"
+    "log"
 
-	"github.com/gofiber/fiber/v2"
-	"github.com/joho/godotenv"
+    "github.com/gofiber/fiber/v2"
+    "github.com/joho/godotenv"
+	"go_auth/database"
 )
 
-func main(){
+func main() {
+    _ = godotenv.Load()
 
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Error loading .env file")
-	}
+    database.Connect()
 
+    app := fiber.New()
 
-	app := fiber.New()
+    app.Get("/", func(c *fiber.Ctx) error {
+        return c.SendString("Server is running!")
+    })
 
-
-	app.Get("/", func(c *fiber.Ctx) error{
-		return c.SendString("Server is running!")
-	})
-
-	log.Fatal(app.Listen(":8000"))
+    log.Fatal(app.Listen(":8000"))
 }
