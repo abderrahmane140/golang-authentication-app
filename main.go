@@ -2,23 +2,32 @@
 package main
 
 import (
-    "log"
+	"log"
 
-    "github.com/gofiber/fiber/v2"
-    "github.com/joho/godotenv"
 	"go_auth/database"
+	"go_auth/routes"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
+	"github.com/joho/godotenv"
 )
 
 func main() {
-    _ = godotenv.Load()
+	err := godotenv.Load()
+	if err != nil {
+		log.Println("No .env file found, using environment variables")
+	}
 
     database.Connect()
 
     app := fiber.New()
 
-    app.Get("/", func(c *fiber.Ctx) error {
-        return c.SendString("Server is running!")
-    })
+	app.Use(cors.New(cors.Config{
+		AllowOrigins: "http://localhost:5173",
+		AllowCredentials: true,
+	}))
+
+	routes.Setup(app)
 
     log.Fatal(app.Listen(":8000"))
 }
